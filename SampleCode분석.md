@@ -35,6 +35,23 @@ ConnectionCallbacks은 Callback 구조체.
 ```c
 In ExampleConnection.h  
 
+/* Callback function pointers */
+typedef void (*connection_callback)     ();
+typedef void (*device_callback)         (const LEAP_DEVICE_INFO *device);
+typedef void (*device_lost_callback)    ();
+typedef void (*device_failure_callback) (const eLeapDeviceStatus failure_code,
+                                         const LEAP_DEVICE failed_device);
+typedef void (*policy_callback)         (const uint32_t current_policies);
+typedef void (*tracking_callback)       (const LEAP_TRACKING_EVENT *tracking_event);
+typedef void (*log_callback)            (const eLeapLogSeverity severity,
+                                         const int64_t timestamp,
+                                         const char* message);
+typedef void (*config_change_callback)  (const uint32_t requestID, const bool success);
+typedef void (*config_response_callback)(const uint32_t requestID, LEAP_VARIANT value);
+typedef void (*image_callback)          (const LEAP_IMAGE_EVENT *image_event);
+typedef void (*point_mapping_change_callback)(const LEAP_POINT_MAPPING_CHANGE_EVENT *point_mapping_change_event);
+typedef void (*head_pose_callback)(const LEAP_HEAD_POSE_EVENT *head_pose_event);
+
 struct Callbacks{
   connection_callback      on_connection;
   connection_callback      on_connection_lost;
