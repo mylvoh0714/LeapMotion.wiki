@@ -1,6 +1,9 @@
 모든 CallbackSample.c , PollingSample.c, ImageSample.c, GLUTSample.c ....   
 등등은 ExampleConnection.c의 전처리를 요구함. 즉, ExampleConnection.h 를 포함함
 
+우선 CallbackSample.c의 실행동작을 보자.   
+  
+## [CallbackSample.c]
 
 ```c
 In CallbackSample.c
@@ -69,3 +72,32 @@ struct Callbacks{
 };
 extern struct Callbacks ConnectionCallbacks;
 ```
+
+자주 사용하는 방식이지만 struct에 함수포인터를 넣는 방식이 익숙하지 않아서 정리하면,  
+```c
+typedef void (*tracking_callback)       (const LEAP_TRACKING_EVENT *tracking_event); 
+``` 
+이 문장은 인자로 const LEAP_TRACKING_EVENT를 받고 반환형이 void인 tracking_callback 함수포인터를 선언하는 문장이다.  
+실제로 위의 tracking_callback 함수포인터로 선언된 on_frame 이라는 변수는 위에 소스에도 나와있지만 
+CallbackSample.c에서 다음과 같이 할당되어있다.
+```c
+ConnectionCallbacks.on_frame               = &OnFrame;
+```
+그리고 OnFrame함수를 가보면...
+```c
+static void OnFrame(const LEAP_TRACKING_EVENT *frame){
+  printf("Frame %lli with %i hands.\n", (long long int)frame->info.frame_id, frame->nHands);
+  for(uint32_t h = 0; h < frame->nHands; h++){
+    LEAP_HAND* hand = &frame->pHands[h];
+    printf("    Hand id %i is a %s hand with position (%f, %f, %f).\n",
+                hand->id,
+                (hand->type == eLeapHandType_Left ? "left" : "right"),
+                hand->palm.position.x,
+                hand->palm.position.y,
+                hand->palm.position.z);
+  }
+}
+```
+로 적절하게 사용되어있음을 알 수 있다.  
+이처럼 다른 인자나 다른 반환형을 필요로 할 경우에는 ExampleConnection.c에서 새로운 Callback함수를 만들어줘야 한다.  
+
