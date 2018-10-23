@@ -1,5 +1,7 @@
-모든 CallbackSample.c , PollingSample.c, ImageSample.c, GLUTSample.c ....   
-등등은 ExampleConnection.c의 전처리를 요구함. 즉, ExampleConnection.h 를 포함함
+모든 CallbackSample.c , PollingSample.c, ImageSample.c, GLUTSample.c ...의 Sample Code들은  
+ExampleConnection.c의 전처리를 요구함. 즉, ExampleConnection.h 를 포함함  
+ExampleConnection에는 LeapC message pump를 service하는 코드를 담고 있다.   
+쉽게 말하면 연결을 위한 최소 설정 등이 구현되어 있으며, thread설정을 위한 코드도 들어있다.
 
 우선 CallbackSample.c의 실행동작을 보자.   
   
@@ -33,8 +35,39 @@ int main(int argc, char** argv) {
   return 0;
 }
 ```
+우선 중심이 되는 code부터 살펴보면``` connectionHandle = OpenConnection(); ``` 에서   
+ExampleConnection.h의 OpenConnection()이 실행이 되고, 차례대로 함수를 타고 들어가는 방식으로  
+serviceMessageLoop(), 그리고 마지막으로 LeapC.h의 LeapPollConnection()이 실행되므로써 연결이 시작된다.
 
-ConnectionCallbacks은 Callback 구조체.  
+```c
+LEAP_CONNECTION* OpenConnection(){
+...
+#if defined(_MSC_VER)
+      InitializeCriticalSection(&dataLock);
+      pollingThread = (HANDLE)_beginthread(serviceMessageLoop, 0, NULL);
+#else
+      pthread_create(&pollingThread, NULL, serviceMessageLoop, NULL);
+#endif
+...
+}
+
+static void serviceMessageLoop(void * unused){
+...
+while(_isRunning){
+    unsigned int timeout = 1000;
+    result = LeapPollConnection(connectionHandle, timeout, &msg);
+
+    if(result != eLeapRS_Success){
+      printf("LeapC PollConnection call was %s.\n", ResultString(result));
+      continue;
+    }
+...
+}
+```
+
+ConnectionCallbacks 구조체는 Callbacks구조체이다.
+Connection을 통해 직접 Callback 함수를 이용하는 예제이다.
+
 ```c
 In ExampleConnection.h  
 
