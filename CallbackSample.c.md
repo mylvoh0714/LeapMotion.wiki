@@ -36,8 +36,8 @@ int main(int argc, char** argv) {
 }
 ```
 우선 중심이 되는 code부터 살펴보면``` connectionHandle = OpenConnection(); ``` 에서   
-ExampleConnection.h의 OpenConnection()이 실행이 되고, 차례대로 함수를 타고 들어가는 방식으로  
-serviceMessageLoop(), 그리고 마지막으로 LeapC.h의 LeapPollConnection()이 실행되므로써 연결이 시작된다.
+OpenConnection()이 실행이 되고, OpenConnection()함수에서 LeapOpenConnection()과
+serviceMessageLoop() 함수안의 LeapPollConnection()이 실행되므로써 연결이 시작된다.
 
 ```c
 LEAP_CONNECTION* OpenConnection(){
